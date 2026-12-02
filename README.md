@@ -39,16 +39,6 @@ Please use [GitHub issues](https://github.com/hyyan/woo-poly-integration/issues)
 
 Code, documentation, translations, and reproducible bug reports are welcome. See the [testing instructions](.github/CONTRIBUTING.md#running-tests) to get started with local development.
 
-## A note from Hyyan
-
-I started WooPoly in 2015 to help shop owners sell in more than one language. WooPoly has been free from day one. My commitment is to keep it free and open source.
-
-If WooPoly has helped you run your shop, would you [star it on GitHub](https://github.com/hyyan/woo-poly-integration)? It lets me know the work is useful. If you prefer WordPress.org, [a review](https://wordpress.org/support/plugin/woo-poly-integration/reviews/#new-post) about what worked for your store helps the next shop owner decide. Thank you for giving WooPoly a place in your shop.
-
-[Share WooPoly on LinkedIn](https://www.linkedin.com/feed/?shareActive=true&text=%40Hyyan%20Abo%20Fakher%20created%20WooPoly%20in%202015%20to%20connect%20WooCommerce%20with%20Polylang.%20With%20WooPoly%2C%20a%20shop%20can%20list%20the%20same%20product%20in%20several%20languages%20and%20keep%20one%20stock%20count%20across%20all%20its%20translations.%0A%0AHyyan%20made%20WooPoly%20free%20and%20open%20source%20from%20day%20one%20and%20has%20pledged%20to%20keep%20it%20that%20way.%20If%20you%20know%20someone%20building%20a%20multilingual%20store%2C%20pass%20this%20along.%0A%0Ahttps%3A%2F%2Fwordpress.org%2Fplugins%2Fwoo-poly-integration%2F).
-
-— [Hyyan Abo Fakher](https://www.linkedin.com/in/hyyan/)
-
 ## Translations
 
 - Arabic by [Hyyan Abo Fakher](https://github.com/hyyan).
