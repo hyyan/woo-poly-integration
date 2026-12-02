@@ -43,49 +43,45 @@ final class VariationLanguageTest extends TestCase {
 		$parent->set_name( 'Legacy editor query' );
 		$parent_id = $parent->save();
 		$child     = new WC_Product_Variation();
-		// Supply the admin language filter explicitly, including on versions that default to all languages.
-		$select_language = static function ( $query ) use ( $parent_id ) {
-			if ( 'product_variation' === $query->get( 'post_type' ) && $parent_id === $query->get( 'post_parent' ) ) {
-				$query->set( 'lang', 'de' );
+		// Exercise the registered handler directly to isolate its scope from other query filters.
+		$handler = null;
+		foreach ( $GLOBALS['wp_filter']['parse_query']->callbacks[5] as $entry ) {
+			$callback = $entry['function'];
+			if ( is_array( $callback ) && $callback[0] instanceof Hyyan\WPI\Product\Variable && 'include_editor_variations' === $callback[1] ) {
+				$handler = $callback;
+				break;
 			}
-		};
-		$query_languages = array();
-		// Observe WooPoly's decision before Polylang resolves the query on this installation.
-		$observe_language = static function ( $query ) use ( $parent_id, &$query_languages ) {
-			if ( 'product_variation' === $query->get( 'post_type' ) && $parent_id === $query->get( 'post_parent' ) ) {
-				$query_languages[] = $query->get( 'lang' );
-			}
-		};
+		}
+		$query = new WP_Query();
+		$query->set( 'post_type', 'product_variation' );
+		$query->set( 'post_parent', $parent_id );
+		$query->set( 'lang', 'de' );
 		try {
 			pll_set_post_language( $parent_id, 'de' );
 			$child->set_parent_id( $parent_id );
 			$child->save();
 			wp_set_object_terms( $child->get_id(), array(), 'language' );
-			add_action( 'parse_query', $select_language, 4 );
-			$lookup = static function () use ( $parent_id ) {
-				return wc_get_products(
-					array(
-						'type'   => 'variation',
-						'parent' => $parent_id,
-						'return' => 'ids',
-					)
-				);
-			};
-			add_action( 'parse_query', $observe_language, 6 );
-			$lookup();
-			self::assertSame( array( 'de' ), $query_languages );
+			self::assertIsCallable( $handler );
+			$handler( $query );
+			self::assertSame( 'de', $query->get( 'lang' ) );
 			$GLOBALS['wp_filter'][ $hook ] = new WP_Hook();
 			add_action(
 				$hook,
-				static function () use ( $child, $lookup ) {
-					self::assertSame( array( $child->get_id() ), $lookup() );
+				static function () use ( $child, $parent_id, $handler, $query ) {
+					$handler( $query );
+					self::assertSame( '', $query->get( 'lang' ) );
+					$rows = wc_get_products(
+						array(
+							'type'   => 'variation',
+							'parent' => $parent_id,
+							'return' => 'ids',
+						)
+					);
+					self::assertSame( array( $child->get_id() ), $rows );
 				}
 			);
 			do_action( $hook );
-			self::assertSame( array( 'de', '' ), $query_languages );
 		} finally {
-			remove_action( 'parse_query', $observe_language, 6 );
-			remove_action( 'parse_query', $select_language, 4 );
 			$child->delete( true );
 			$parent->delete( true );
 			if ( null === $original ) {
