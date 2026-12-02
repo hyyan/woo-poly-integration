@@ -140,6 +140,7 @@ class Meta
      */
     public function saveQuickEdit(\WC_Product $product)
     {
+		$this->addProductTypeMeta( $product->get_id() );
         $this->syncTaxonomiesAndProductAttributes($product->get_id(), $product, true);
     }
     /*
@@ -199,18 +200,23 @@ class Meta
      */
     public function handleProductScreen()
     {
-        //change proposed Teemu Suoranta 3/Nov
-        $currentScreen = function_exists( 'get_current_screen' ) ? get_current_screen() : false;
-        if ( $currentScreen && $currentScreen->post_type !== 'product' ) {
-            return false;
-        }
+		$current_screen = function_exists( 'get_current_screen' ) ? get_current_screen() : false;
+		if ( $current_screen && 'product' !== $current_screen->post_type ) {
+			return false;
+		}
 
         if (isset($_GET['from_post']) && !woo_poly_integration_get_product_translation_request()) {
             return false;
         }
 
-        //JM2021: #548 use WooCommerce save hook, and higher priority than variable hook 
-        add_action('woocommerce_after_product_object_save', array($this, 'syncTaxonomiesAndProductAttributesAfterProductUpdate'), 5, 2);
+		if ( $current_screen && 'edit' === $current_screen->base && isset( $_REQUEST['bulk_edit'], $_REQUEST['woocommerce_quick_edit_nonce'] )
+			&& is_string( $_REQUEST['woocommerce_quick_edit_nonce'] )
+			&& wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['woocommerce_quick_edit_nonce'] ) ), 'woocommerce_quick_edit_nonce' ) ) {
+			// Bulk edit can save translations internally. Synchronize only the selected source.
+			add_action( 'woocommerce_product_bulk_edit_save', array( $this, 'saveQuickEdit' ) );
+		} else {
+			add_action( 'woocommerce_after_product_object_save', array( $this, 'syncTaxonomiesAndProductAttributesAfterProductUpdate' ), 5, 2 );
+		}
 
         $ID = false;
         $disable = false;
@@ -231,7 +237,7 @@ class Meta
             //#545 props mrleemon, only disable if post has a master version in site default language
             $disable = $ID && ( pll_get_post_language($ID) != pll_default_language() ) 
                 && pll_get_post( $ID, pll_default_language() );                
-        } elseif (isset($_GET['new_lang']) || ($currentScreen && $currentScreen->base == 'edit')) {
+		} elseif ( isset( $_GET['new_lang'] ) || ( $current_screen && 'edit' === $current_screen->base ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Determines which editing controls to display.
             $new_lang = Utilities::getRequestLanguage();
             $disable = $new_lang && $new_lang != pll_default_language();
         }
