@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.1
+
+* fix: show existing variations and inherit the parent language ([d549e9e](https://github.com/hyyan/woo-poly-integration/commit/d549e9ec23a4e9e16e3c43208232cf7a31a97be0))
+* fix: show existing variations and inherit the parent language ([4b1727a](https://github.com/hyyan/woo-poly-integration/commit/4b1727a4803b0a3f985602268624efc5b4afa904))
+* fix: synchronize translated stock for each bulk-edited product ([eb6f576](https://github.com/hyyan/woo-poly-integration/commit/eb6f576b49ba20f467b2f97de1c5c2038ab14015))
+* fix: synchronize translated stock for each bulk-edited product ([cbdcc5f](https://github.com/hyyan/woo-poly-integration/commit/cbdcc5f56317eeadea9a79f3fb31900ca8bb7f0d))
 ## 1.7.0
 
 * feat: filter WooCommerce REST products by language ([7f07863](https://github.com/hyyan/woo-poly-integration/commit/7f078637d8a03839da8b162494bd93b83ab968c2))
