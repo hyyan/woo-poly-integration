@@ -50,6 +50,13 @@ final class VariationLanguageTest extends TestCase {
 			}
 			return $args;
 		};
+		$query_languages = array();
+		// Observe WooPoly's decision before Polylang resolves the query on this installation.
+		$observe_language = static function ( $query ) use ( $parent_id, &$query_languages ) {
+			if ( 'product_variation' === $query->get( 'post_type' ) && $parent_id === $query->get( 'post_parent' ) ) {
+				$query_languages[] = $query->get( 'lang' );
+			}
+		};
 		try {
 			pll_set_post_language( $parent_id, 'de' );
 			$child->set_parent_id( $parent_id );
@@ -65,7 +72,9 @@ final class VariationLanguageTest extends TestCase {
 					)
 				);
 			};
-			self::assertNotContains( $child->get_id(), $lookup() );
+			add_action( 'parse_query', $observe_language, 6 );
+			$lookup();
+			self::assertSame( array( 'de' ), $query_languages );
 			$GLOBALS['wp_filter'][ $hook ] = new WP_Hook();
 			add_action(
 				$hook,
@@ -74,7 +83,9 @@ final class VariationLanguageTest extends TestCase {
 				}
 			);
 			do_action( $hook );
+			self::assertSame( array( 'de', '' ), $query_languages );
 		} finally {
+			remove_action( 'parse_query', $observe_language, 6 );
 			remove_filter( 'woocommerce_product_data_store_cpt_get_products_query', $select_language );
 			$child->delete( true );
 			$parent->delete( true );
