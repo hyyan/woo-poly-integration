@@ -29,3 +29,9 @@ Tips:
 - If you don't see the Product attributes here, check that Translate Attributes is enabled  in admin menu [Settings, WooPoly, Features](/settings/features.md), (`/wp-admin/options-general.php?page=hyyan-wpi` Features tab).
 - If you set Enable Archives? on the Attribute, each attribute Term becomes a Product Archive page listing the Term, Description and related products: so if this is enabled, this Attribute should be translated so it can find Products in the correct language
 - When enabling Translation on an Product Attribute for the first time, you may have terms already existing without translations.  In this case you visit Polylang languages page and follow the prompt to assign items with no language to the default language.  
+
+## When variations are missing from the editor
+
+Open **Product data → Variations** on the parent product. WooPoly includes its existing variations even when older records have no Polylang language. New and updated variations inherit the parent product’s language when WooCommerce saves them.
+
+A variation showing **Any Size…** or **Any Color…** is a separate issue. WooCommerce uses the name of a custom product attribute to identify its variation choices. After renaming a custom attribute, review the choices on each variation before saving.
