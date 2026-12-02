@@ -36,6 +36,8 @@ Generally speaking, Variations are the most fragile, with all the tools not just
 
 ## Bulk Edit, Quick Edit
 
+To change stock status for multiple translated products, open **Products → All Products** and select the products in your default Polylang language. For example, if English is your default language, select the English products. Choose **Bulk actions → Edit** and apply the stock status change. With **Stock Status** and **Visibility** enabled in **Metas List**, each linked translation receives the status, including the catalog visibility term used to hide sold-out items.
+
 ### woo-poly 1.0.2 or later
 - Bulk Edit or Quick Edit should be done in base language only and meta information will be automatically synchronised to translations.  
 The feature is still available on other languages but may have unexpected results, for example updates may be overwritten next time you save the first language version of the product.
