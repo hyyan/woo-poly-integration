@@ -39,18 +39,24 @@ final class VariationLanguageTest extends TestCase {
 	public function test_editor_queries_include_legacy_children(): void {
 		$hook     = 'wp_ajax_woocommerce_load_variations';
 		$original = $GLOBALS['wp_filter'][ $hook ] ?? null;
-		$language = PLL()->curlang;
 		$parent   = new WC_Product_Variable();
 		$parent->set_name( 'Legacy editor query' );
 		$parent_id = $parent->save();
 		$child     = new WC_Product_Variation();
+		// Supply the admin language filter explicitly, including on versions that default to all languages.
+		$select_language = static function ( $args ) use ( $parent_id ) {
+			if ( 'product_variation' === ( $args['post_type'] ?? '' ) && ( $args['post_parent'] ?? 0 ) === $parent_id ) {
+				$args['lang'] = 'de';
+			}
+			return $args;
+		};
 		try {
 			pll_set_post_language( $parent_id, 'de' );
 			$child->set_parent_id( $parent_id );
 			$child->save();
 			wp_set_object_terms( $child->get_id(), array(), 'language' );
-			PLL()->curlang = PLL()->model->get_language( 'de' );
-			$lookup        = static function () use ( $parent_id ) {
+			add_filter( 'woocommerce_product_data_store_cpt_get_products_query', $select_language );
+			$lookup = static function () use ( $parent_id ) {
 				return wc_get_products(
 					array(
 						'type'   => 'variation',
@@ -69,7 +75,7 @@ final class VariationLanguageTest extends TestCase {
 			);
 			do_action( $hook );
 		} finally {
-			PLL()->curlang = $language;
+			remove_filter( 'woocommerce_product_data_store_cpt_get_products_query', $select_language );
 			$child->delete( true );
 			$parent->delete( true );
 			if ( null === $original ) {
