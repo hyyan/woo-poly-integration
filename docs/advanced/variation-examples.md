@@ -1,8 +1,11 @@
 # Variation integration example
 
-This reference is for a developer integrating another plugin with translated variations. Store owners do not need custom code for normal variation synchronization.
+To look up related variations in a plugin integration, pass a WooCommerce variation ID to WooPoly’s variation lookup. Set the second argument to `true` to request IDs.
 
-Note, there's a sample function to get the translations for the current variation here:
-https://github.com/hyyan/woo-poly-integration/issues/168
+```php
+use Hyyan\WPI\Product\Variation;
 
-This is useful if you have other plugins which use variations and you need to make sure they are updated correctly on save etc.
+$related_ids = Variation::getRelatedVariation( $variation_id, true );
+```
+
+Check the result before using the IDs. The lookup can return an empty result.

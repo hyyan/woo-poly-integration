@@ -42,6 +42,10 @@ class Variable
             add_action('woocommerce_product_import_inserted_product_object', array($this, 'after_product_save'), 20, 2);
         }
 
+		add_action( 'woocommerce_new_product_variation', array( $this, 'inherit_parent_language' ) );
+		add_action( 'woocommerce_update_product_variation', array( $this, 'inherit_parent_language' ) );
+		add_action( 'parse_query', array( $this, 'include_editor_variations' ), 5 );
+
         // Remove variations
         add_action('wp_ajax_woocommerce_remove_variations', array($this, 'removeVariations'), 9);
 
@@ -57,6 +61,30 @@ class Variable
             $this->shouldDisableLangSwitcher();
         }
     }
+
+	/**
+	 * Use the parent product language when WooCommerce creates or saves a variation.
+	 *
+	 * @param int $id Variation ID.
+	 */
+	public function inherit_parent_language( $id ) {
+		$parent_id = wp_get_post_parent_id( $id );
+		$language  = $parent_id ? pll_get_post_language( $parent_id ) : false;
+		if ( $language && pll_get_post_language( $id ) !== $language ) {
+			pll_set_post_language( $id, $language );
+		}
+	}
+
+	/**
+	 * The variation editor lists children of one product, including legacy rows without a language.
+	 *
+	 * @param \WP_Query $query WordPress product query.
+	 */
+	public function include_editor_variations( $query ) {
+		if ( doing_action( 'wp_ajax_woocommerce_load_variations' ) && 'product_variation' === $query->get( 'post_type' ) && $query->get( 'post_parent' ) > 0 ) {
+			$query->set( 'lang', '' );
+		}
+	}
 
     /*
      * if a new product do the initial sync now as there is no woo save event at this point

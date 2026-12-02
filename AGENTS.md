@@ -19,6 +19,7 @@ Run from the repository root. Install Node dependencies with `npm ci`. See the [
 - For credential settings, verify save, replacement, removal, and retention when another field changes. Check that the rendered form keeps the stored secret hidden.
 - Preserve public callback names and inherited signatures. Document approved compatibility exceptions at the affected declaration. Document new actions and filters in `src/Hyyan/WPI/HooksInterface.php`.
 - For storefront bugs, reproduce the reported URL with the same visitor role. Record the matching rule before refreshing permalinks. For duplicate navigation, inspect the menu source and linked pages. Clean up test-owned data.
+- Keep the bundled user guide focused on store tasks and developer reference. Keep issue and PR references, investigation notes, and promotional copy out of guide articles.
 - Update the user guide when behavior changes. Use the labels and permissions verified in the running store.
 
 ## Review
