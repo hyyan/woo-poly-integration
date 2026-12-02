@@ -1,6 +1,6 @@
 # Pricing and currencies
 
-Pricing is normally synchronised across all language versions of a product but can be turned off under [Settings, Metas](/settings/metadata.md).  It's not clear why you might want to turn this off, generally, Customers are annoyed if they discover that the price changes when switching language, so if you have a good use case please add it here.
+Product prices are synchronized across translations by default. To manage them separately, change the pricing options in [Metas List](/settings/metadata.md).
 
 ## Sale price in one language only
 
