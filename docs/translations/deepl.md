@@ -33,6 +33,7 @@ In the example below, **Green tea mug** is the English source product. The penci
 | --- | --- |
 | Name, short and full descriptions, purchase note | Text is translated. Descriptions containing HTML are sent using DeepL’s HTML mode. |
 | Categories, tags, global attribute terms | Enable translation for the relevant taxonomies in Polylang. Existing translated terms are reused, including manually edited names. Missing translations are created and linked. Assign a source language to any terms you want translated. WooPoly skips terms without a language in translated taxonomies. |
+| [Product brands](/products/brands.md) | The draft keeps shared brands or uses the linked brands in the target language. New brand translations keep the original brand name. |
 | Attributes and variations | Local attribute names and values, global attribute labels, and variation descriptions can be translated. Review the default selection and each variation in the draft. |
 | Product and variation images | With media translation enabled in Polylang, an existing translated attachment is reused. New translated attachments share the image file and have their own caption and alternative text. |
 | SEO and custom product text | Select eligible text fields in WooPoly’s settings. Operational fields such as SKU, stock, and price are handled as WooCommerce data. |
