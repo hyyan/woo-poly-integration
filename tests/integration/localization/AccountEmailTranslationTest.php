@@ -169,6 +169,95 @@ final class AccountEmailTranslationTest extends TestCase
         }
     }
 
+	/**
+	 * Exercise native staff email delivery, including a recipient supplied by another plugin.
+	 *
+	 * @param string $email_class      WooCommerce email class.
+	 * @param string $recipients Final delivery addresses.
+	 * @param string $profile    Profile language.
+	 * @param string $expected   Expected message locale.
+	 */
+	#[DataProvider( 'staff_notifications' )]
+	public function test_staff_notification_language( $email_class, $recipients, $profile, $expected ): void {
+		$email    = WC()->mailer()->get_emails()[ $email_class ];
+		$enabled  = $email->enabled;
+		$original = get_locale();
+		$order    = wc_create_order();
+		$messages = array();
+		$route    = static fn() => $recipients;
+		$capture  = static function ( $pre, $mail ) use ( &$messages ) {
+			$messages[] = array( get_locale(), $mail['to'] );
+			return true;
+		};
+
+		try {
+			$email->enabled = 'yes';
+			pll_set_post_language( $order->get_id(), 'de' );
+			update_user_meta( $this->userId, 'locale', $profile ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- Existing test fixture.
+			add_filter( 'woocommerce_email_recipient_' . $email->id, $route, 20 );
+			add_filter( 'pre_wp_mail', $capture, 10, 2 );
+			$email->trigger( $order->get_id() );
+			$valid = array_filter( array_map( 'trim', explode( ',', $recipients ) ), 'is_email' );
+			self::assertSame( array( array( $expected, implode( ', ', $valid ) ) ), $messages );
+			self::assertSame( $original, get_locale() );
+		} finally {
+			remove_filter( 'woocommerce_email_recipient_' . $email->id, $route, 20 );
+			remove_filter( 'pre_wp_mail', $capture );
+			$email->enabled = $enabled;
+			$order->delete( true );
+		}
+	}
+
+	/** Resolve mailbox placeholders before other plugins append recipients. */
+	public function test_staff_mailbox_template_preserves_added_addresses(): void {
+		$key      = 'woocommerce_new_order_settings';
+		$settings = get_option( $key );
+		$email    = WC()->mailer()->get_emails()['WC_Email_New_Order'];
+		$route    = $email->recipient;
+		$object   = $email->object;
+		$order    = wc_create_order();
+		$find     = static fn( $tokens ) => array_merge( $tokens, array( '{staff}' ) );
+		$replace  = static fn( $values ) => array_merge( $values, array( 'lab-manager' ) );
+		$append   = static fn( $address ) => $address . ', second@example.test';
+		try {
+			$email->recipient = '{staff}@example.test';
+			$email->object    = $order;
+			pll_set_post_language( $order->get_id(), 'de' );
+			update_option( $key, array( 'recipient' => $email->recipient ) );
+			add_filter( \Hyyan\WPI\HooksInterface::EMAILS_ORDER_FIND_REPLACE_FIND_FILTER, $find );
+			add_filter( \Hyyan\WPI\HooksInterface::EMAILS_ORDER_FIND_REPLACE_REPLACE_FILTER, $replace );
+			add_filter( 'woocommerce_email_recipient_new_order', $append, 5 );
+			self::assertSame( 'lab-manager@example.test, second@example.test', $email->get_recipient() );
+		} finally {
+			remove_filter( 'woocommerce_email_recipient_new_order', $append, 5 );
+			remove_filter( \Hyyan\WPI\HooksInterface::EMAILS_ORDER_FIND_REPLACE_REPLACE_FILTER, $replace );
+			remove_filter( \Hyyan\WPI\HooksInterface::EMAILS_ORDER_FIND_REPLACE_FIND_FILTER, $find );
+			$email->recipient = $route;
+			$email->object    = $object;
+			if ( false === $settings ) {
+				delete_option( $key );
+			} else {
+				update_option( $key, $settings );
+			}
+			$order->delete( true );
+		}
+	}
+
+	/** Native notifications and recipient fallbacks. */
+	public static function staff_notifications(): array {
+		$staff = 'email-regression@example.test';
+		return array(
+			array( 'WC_Email_New_Order', $staff, 'en_US', 'en_US' ),
+			array( 'WC_Email_New_Order', $staff . ', invalid,', 'en_US', 'en_US' ),
+			array( 'WC_Email_Cancelled_Order', $staff, 'en_US', 'en_US' ),
+			array( 'WC_Email_Failed_Order', $staff, 'en_US', 'en_US' ),
+			array( 'WC_Email_New_Order', 'unknown@example.test', 'en_US', 'de_DE' ),
+			array( 'WC_Email_New_Order', $staff . ', unknown@example.test', 'en_US', 'de_DE' ),
+			array( 'WC_Email_New_Order', $staff, 'fr_FR', 'de_DE' ),
+			array( 'WC_Email_New_Order', $staff, '', 'de_DE' ),
+		);
+	}
+
     public static function legacyShopEmails(): array
     {
         return array(array('WC_Email_New_Order'), array('WC_Email_Cancelled_Order'), array('WC_Email_Failed_Order'));

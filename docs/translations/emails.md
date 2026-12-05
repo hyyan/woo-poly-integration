@@ -2,9 +2,11 @@
 
 To translate customer emails, enable **Settings → WooPoly → Features → Emails**, then edit the email text under **WooCommerce → Settings → Emails**. Translate customized text under **Languages → Translations**, in the WooCommerce Emails group. Default email text uses the installed WooCommerce language packs. Test an order in each store language and check its customer emails.
 
-Emails and translation is a more complex than it looks: both to determine the right language and to ensure that everything in the email is translated.
+## Shop notifications
 
-This article considers historic deficiencies and intrinsic limitations in the plugin and includes important hints for plugin developers looking for maximum translation compatibility.
+For new, cancelled, and failed order notifications, set the recipient under **WooCommerce → Settings → Emails**. The address should match a WordPress account. Under **Users → Profile → Language**, choose a language available in Polylang.
+
+For example, a German order can generate a German confirmation for the customer and an English new-order notification for the shop manager. If several addresses receive one notification, WooPoly uses their shared profile language. It uses the order language for mixed preferences, unmatched addresses, or a profile without a configured store language.
 
 ## Language vs Locale
 Language is not the same as Locale:

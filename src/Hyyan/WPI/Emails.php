@@ -29,6 +29,13 @@ class Emails
     public $switched_lang = '';
     private $language_contexts = array();
 
+	/**
+	 * Final delivery addresses awaiting message rendering, keyed by email instance.
+	 *
+	 * @var \WeakMap|null
+	 */
+	private $staff_recipients;
+
     /*
      * gets the woocommerce default value for the string type:
      * woocommerce should be switched to order language before calling
@@ -130,7 +137,6 @@ class Emails
             // new order
             add_filter('woocommerce_email_subject_new_order', array($this, 'filter_email_subject'), 10, 3);
             add_filter('woocommerce_email_heading_new_order', array($this, 'filter_email_heading'), 10, 3);
-            add_filter('woocommerce_email_recipient_new_order', array($this, 'filter_email_recipient'), 10, 3);
             add_filter('woocommerce_email_additional_content_new_order', array($this, 'filter_email_additional_content'), 10, 3);
 
             // processing order
@@ -176,13 +182,11 @@ class Emails
             // Cancelled Order
             add_filter('woocommerce_email_subject_cancelled_order', array($this, 'filter_email_subject'), 10, 3);
             add_filter('woocommerce_email_heading_cancelled_order', array($this, 'filter_email_heading'), 10, 3);
-            add_filter('woocommerce_email_recipient_cancelled_order', array($this, 'filter_email_recipient'), 10, 3);
             add_filter('woocommerce_email_additional_content_cancelled_order', array($this, 'filter_email_additional_content'), 10, 3);
 
             // Failed Order
             add_filter('woocommerce_email_subject_failed_order', array($this, 'filter_email_subject'), 10, 3);
             add_filter('woocommerce_email_heading_failed_order', array($this, 'filter_email_heading'), 10, 3);
-            add_filter('woocommerce_email_recipient_failed_order', array($this, 'filter_email_recipient'), 10, 3);
             add_filter('woocommerce_email_additional_content_failed_order', array($this, 'filter_email_additional_content'), 10, 3);
 
             foreach (array('customer_cancelled_order', 'customer_failed_order') as $type) {
@@ -190,6 +194,11 @@ class Emails
                 add_filter('woocommerce_email_heading_' . $type, array($this, 'filter_email_heading'), 10, 3);
                 add_filter('woocommerce_email_additional_content_' . $type, array($this, 'filter_email_additional_content'), 10, 3);
             }
+
+			foreach ( array( 'new_order', 'cancelled_order', 'failed_order' ) as $type ) {
+				add_filter( 'woocommerce_email_recipient_' . $type, array( $this, 'filter_email_recipient' ), PHP_INT_MIN, 3 );
+				add_filter( 'woocommerce_email_recipient_' . $type, array( $this, 'remember_staff_recipients' ), PHP_INT_MAX, 3 );
+			}
 
             // strings for all emails
             add_filter('woocommerce_email_footer_text', array($this, 'translateCommonString'));
@@ -379,8 +388,56 @@ class Emails
      */
     public function filter_email_recipient($formatted_string, $object, $email)
     {
-        return $this->translateEmailStringToObjectLanguage($formatted_string, $object, 'recipient', $email);
+		// Localize the configured route before delivery filters add or replace recipients.
+		$configured = $this->getEmailSetting( 'recipient', $email->id );
+		if ( ! $configured || $formatted_string !== $configured ) {
+			return $formatted_string;
+		}
+
+		$this->beginLanguageContext( false );
+		try {
+			return $this->translateEmailStringToObjectLanguage( $formatted_string, $object, 'recipient', $email );
+		} finally {
+			$this->restoreLanguageContext( true );
+		}
     }
+
+	/**
+	 * Remember the delivery list without switching locale during an address lookup.
+	 *
+	 * @param string   $recipients Filtered delivery addresses.
+	 * @param mixed    $order      Notification object.
+	 * @param WC_Email $email      WooCommerce email.
+	 * @return string Original delivery addresses.
+	 */
+	public function remember_staff_recipients( $recipients, $order, $email ) {
+		if ( $order instanceof \WC_Order ) {
+			$this->staff_recipients ??= new \WeakMap();
+
+			$this->staff_recipients[ $email ] = array( $order->get_id(), $recipients );
+		}
+		return $recipients;
+	}
+
+	/**
+	 * Resolve a shared staff profile locale, or retain the order language.
+	 *
+	 * @param string $recipients Comma-separated delivery list.
+	 * @param object $order      Order providing the fallback language.
+	 * @return object User or order providing the locale.
+	 */
+	private function staff_language_source( $recipients, $order ) {
+		$addresses = array_filter( array_map( 'trim', explode( ',', (string) $recipients ) ), 'is_email' );
+		$locale    = '';
+		foreach ( array_unique( $addresses ) as $address ) {
+			$user = get_user_by( 'email', $address );
+			if ( ! $user || ! $user->locale || ( $locale && $user->locale !== $locale ) ) {
+				return $order;
+			}
+			$locale = $user->locale;
+		}
+		return $locale && in_array( $locale, pll_languages_list( array( 'fields' => 'locale' ) ), true ) ? $user : $order;
+	}
 
     /**
      * Potentially translate strings which are not email specific.
@@ -540,7 +597,16 @@ class Emails
             $index = count($this->language_contexts) - 1;
         }
         $this->language_contexts[$index]['email'] = $email_obj;
-        $target_language = $this->maybeSwitchLanguage($target_object);
+
+		$source = $target_object;
+		if ( 'recipient' !== $string_type && $target_object instanceof \WC_Order && isset( $this->staff_recipients[ $email_obj ] ) ) {
+			list( $order_id, $recipients ) = $this->staff_recipients[ $email_obj ];
+			unset( $this->staff_recipients[ $email_obj ] );
+			if ( $order_id === $target_object->get_id() ) {
+				$source = $this->staff_language_source( $recipients, $target_object );
+			}
+		}
+		$target_language = $this->maybeSwitchLanguage( $source );
         $email_type = $email_obj->id;
 
         //check for special cases for partial refunds and fully paid invoices
