@@ -10,7 +10,11 @@ services:
     volumes:
       - db:/var/lib/mysql
     healthcheck:
-      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      test:
+        - CMD-SHELL
+        - >-
+          MYSQL_PWD="$$MARIADB_PASSWORD" mariadb --protocol=tcp --host=127.0.0.1
+          --user="$$MARIADB_USER" --database="$$MARIADB_DATABASE" --execute="SELECT 1"
       interval: 5s
       retries: 30
   wordpress:
