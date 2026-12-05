@@ -26,6 +26,7 @@ For bug reports and feature requests, please use GitHub issues and include your 
 - [√] Page Translation
 - [√] Endpoints Translation
 - [√] Product Translation
+- [√] Create linked product drafts with your DeepL API key and review them before publishing
 - [√] Categories
 - [√] Product brands with separate brand pages for each language
 - [√] Tags
@@ -38,7 +39,7 @@ For bug reports and feature requests, please use GitHub issues and include your 
 - [√] Stock Synchronization
 - [√] Cart Synchronization
 - [√] Coupon Synchronization
-- [√] Emails
+- [√] Send customer order emails in the order language
 - [√] Reports
 - [√] Filter by language
 - [√] Combine reports for all languages
