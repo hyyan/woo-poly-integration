@@ -27,6 +27,7 @@ For bug reports and feature requests, please use GitHub issues and include your 
 - [√] Endpoints Translation
 - [√] Product Translation
 - [√] Create linked product drafts with your DeepL API key and review them before publishing
+- [√] Grouped products show each item in the shopper’s language when a linked translation exists
 - [√] Categories
 - [√] Product brands with separate brand pages for each language
 - [√] Tags

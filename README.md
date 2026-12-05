@@ -10,6 +10,7 @@ Documentation: WordPress admin → Tools → WooPoly Documentation · Getting st
 
 - Translate products, categories, tags, attributes, shipping classes, galleries, and variations.
 - Create a linked product draft with your DeepL API key. Translate the product name and descriptions, then review the draft before publishing.
+- Show linked product translations on grouped product pages so shoppers can choose a quantity for each item in their language.
 - Link WooCommerce brands across languages so each brand page lists the matching translated products.
 - Synchronize shared product metadata, stock, and coupons across translations.
 - Translate store pages, endpoints, and payment and shipping text.

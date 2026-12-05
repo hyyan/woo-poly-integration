@@ -9,6 +9,12 @@ Let's try to explain that in terms of what you see on the screen:
 * **Data items:** for example actual Products and Product Data, a different version of the Product or attribute should be created for each language.
 
 
+## Translate a grouped product
+
+Create and link the translations of each product in the group, then link the translations of the grouped product itself. Open the translated group in the shop. Each item with a linked translation appears in the group’s language. If an item has no linked translation, the group can show the original item.
+
+Shoppers choose a quantity for each item. The cart and order list the selected items separately. With stock synchronization enabled, purchases update the stock shared by each item’s translations.
+
 ## Wordpress Translation mechanism
 ALL text which is created at design time should be translated using standard WordPress translation mechanism.
 
