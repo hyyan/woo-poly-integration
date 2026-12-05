@@ -585,6 +585,10 @@ class Meta
         $polylang->model->term->set_language($newterm_id, $lang);
         $polylang->model->term->save_translations($term->term_id, $translations);
 
+		if ( 'product_brand' === $tax ) {
+			self::copy_brand_logo( $term->term_id, $newterm_id, $lang );
+		}
+
         //when auto-creating missing parent category, the id is returned
         if ($return_id) {
             return $newterm_id;
@@ -592,6 +596,21 @@ class Meta
             return $newterm_slug;
         }
     }
+
+	/**
+	 * Initialize the logo on a newly created brand translation.
+	 *
+	 * @param int    $source Source brand ID.
+	 * @param int    $target New brand ID.
+	 * @param string $language Target language slug.
+	 */
+	public static function copy_brand_logo( $source, $target, $language ) {
+		$logo = (int) get_term_meta( $source, 'thumbnail_id', true );
+		if ( $logo ) {
+			$translated = \Hyyan\WPI\Media::isMediaTranslationEnabled() ? pll_get_post( $logo, $language ) : 0;
+			update_term_meta( $target, 'thumbnail_id', $translated ? $translated : $logo );
+		}
+	}
 
     /**
      * Sync Product Shipping Class.

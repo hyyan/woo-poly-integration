@@ -27,6 +27,7 @@ For bug reports and feature requests, please use GitHub issues and include your 
 - [√] Endpoints Translation
 - [√] Product Translation
 - [√] Categories
+- [√] Product brands with separate brand pages for each language
 - [√] Tags
 - [√] Attributes
 - [√] Shipping Classes

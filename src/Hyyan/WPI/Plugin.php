@@ -322,6 +322,9 @@ class Plugin
      */
 	public static function onUpgrade( $newVersion, $oldVersion ) 
 	{
+		if ( false === $oldVersion ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.VariableNotSnakeCase -- Preserve the public method parameter name.
+			self::set_new_store_brand_defaults();
+		}
   		update_option( 'wpi_version', self::getVersion() );
       $features = get_option( Admin\Features::getID() );
       if ( ! $features ) {
@@ -339,6 +342,40 @@ class Plugin
 
         flush_rewrite_rules(true);
     }
+
+	/**
+	 * Enable translated brands on first setup when no brand catalog exists yet.
+	 */
+	private static function set_new_store_brand_defaults() {
+		$taxonomy = get_taxonomy( 'product_brand' );
+		if ( ! $taxonomy ) {
+			return;
+		}
+
+		$brands = get_terms(
+			array(
+				'taxonomy'   => 'product_brand',
+				'hide_empty' => false,
+				'lang'       => '',
+				'fields'     => 'ids',
+				'number'     => 1,
+			)
+		);
+		if ( ! empty( $brands ) ) {
+			return;
+		}
+
+		$options = get_option( 'polylang' );
+		if ( ! in_array( 'product_brand', $options['taxonomies'], true ) ) {
+			$options['taxonomies'][] = 'product_brand';
+			update_option( 'polylang', $options );
+		}
+
+		// WooCommerce otherwise translates its default URL base on every request.
+		if ( '' === get_option( 'woocommerce_brand_permalink', '' ) && ! empty( $taxonomy->rewrite['slug'] ) ) {
+			update_option( 'woocommerce_brand_permalink', $taxonomy->rewrite['slug'] );
+		}
+	}
 
     /**
      * Get current plugin version.

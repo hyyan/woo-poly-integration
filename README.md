@@ -9,6 +9,7 @@ Documentation: WordPress admin → Tools → WooPoly Documentation · Getting st
 ## Features
 
 - Translate products, categories, tags, attributes, shipping classes, galleries, and variations.
+- Link WooCommerce brands across languages so each brand page lists the matching translated products.
 - Synchronize shared product metadata, stock, and coupons across translations.
 - Translate store pages, endpoints, payment and shipping text, and order emails.
 - Keep the cart consistent when customers switch languages, including classic and block cart/checkout flows.

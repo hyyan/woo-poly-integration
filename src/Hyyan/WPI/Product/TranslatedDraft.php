@@ -73,6 +73,10 @@ final class TranslatedDraft {
 		$taxonomies = array( 'product_cat', 'product_tag' );
 		$labels     = array();
 
+		if ( taxonomy_exists( 'product_brand' ) ) {
+			$taxonomies[] = 'product_brand';
+		}
+
 		foreach ( $product->get_attributes( 'edit' ) as $attribute ) {
 			if ( $attribute->is_taxonomy() ) {
 				$taxonomies[] = $attribute->get_name();
@@ -101,9 +105,11 @@ final class TranslatedDraft {
 			foreach ( $assigned as $term ) {
 				while ( $term && ! is_wp_error( $term ) && pll_get_term_language( $term->term_id ) && ! isset( $terms[ $term->term_id ] ) && ! pll_get_term( $term->term_id, $target ) ) {
 					$terms[ $term->term_id ] = $term;
-					$texts[]                 = $term->name;
-					$texts[]                 = $term->description;
-					$term                    = $term->parent ? get_term( $term->parent, $taxonomy ) : null;
+					if ( 'product_brand' !== $taxonomy ) {
+						$texts[] = $term->name;
+					}
+					$texts[] = $term->description;
+					$term    = $term->parent ? get_term( $term->parent, $taxonomy ) : null;
 				}
 			}
 		}
@@ -173,11 +179,11 @@ final class TranslatedDraft {
 		try {
 			pll_set_post_language( $draft, $target );
 
+			self::translate_media( $media, $target, $text );
+
 			foreach ( $terms as $term ) {
 				self::translate_term( $term, $target, $terms, $text );
 			}
-
-			self::translate_media( $media, $target, $text );
 
 			if ( $labels ) {
 				$catalog->import_from_db( $language );
@@ -307,7 +313,7 @@ final class TranslatedDraft {
 		}
 
 		$result = wp_insert_term(
-			$text( $term->name ),
+			'product_brand' === $term->taxonomy ? $term->name : $text( $term->name ),
 			$term->taxonomy,
 			array(
 				'parent'      => (int) $parent,
@@ -324,6 +330,9 @@ final class TranslatedDraft {
 		$links            = pll_get_term_translations( $term->term_id );
 		$links[ $target ] = $new;
 		pll_save_term_translations( $links );
+		if ( 'product_brand' === $term->taxonomy ) {
+			Meta::copy_brand_logo( $term->term_id, $new, $target );
+		}
 
 		return $new;
 	}

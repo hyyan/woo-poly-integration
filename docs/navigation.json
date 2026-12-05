@@ -11,6 +11,7 @@
   },
   "Products": {
     "products/categories": "Categories",
+    "products/brands": "Brands",
     "products/tags": "Tags",
     "products/attributes": "Attributes",
     "products/stock": "Stock synchronization",
